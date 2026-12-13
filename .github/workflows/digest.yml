@@ -10,6 +10,12 @@ on:
     - cron: '37 3 * * *'
 
   workflow_dispatch:
+    inputs:
+      force:
+        description: "Send even if today's digest was already sent"
+        required: false
+        default: false
+        type: boolean
 
 concurrency:
   group: tech-digest
@@ -50,7 +56,11 @@ jobs:
         run: |
           set -o pipefail
           mkdir -p logs
-          python -m src.main 2>&1 | tee logs/newsletterz.log
+          FORCE_FLAG=""
+          if [ "${{ inputs.force }}" = "true" ]; then
+            FORCE_FLAG="--force"
+          fi
+          python -m src.main $FORCE_FLAG 2>&1 | tee logs/newsletterz.log
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GMAIL_ADDRESS: ${{ secrets.GMAIL_ADDRESS }}
