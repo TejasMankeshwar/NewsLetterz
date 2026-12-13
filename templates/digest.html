@@ -5,169 +5,220 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Daily Tech Digest – {{ date_short }}</title>
 </head>
-<body style="margin: 0; padding: 0; background-color: #eef2f6; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;">
+<body style="margin: 0; padding: 0; background-color: #f0f2f5; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; -webkit-font-smoothing: antialiased;">
 
-  <!-- Wrapper -->
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color: #eef2f6; padding: 24px 12px;">
+  <!-- Outer Wrapper -->
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color: #f0f2f5; padding: 28px 12px;">
     <tr>
       <td align="center">
-        <table role="presentation" width="640" cellpadding="0" cellspacing="0" style="max-width: 640px; width: 100%;">
+        <table role="presentation" width="640" cellpadding="0" cellspacing="0" style="max-width: 640px; width: 100%; background-color: #ffffff; border-radius: 16px;">
 
-          <!-- Header: God Emperor Doom Edition -->
+          <!-- Header -->
           <tr>
-            <td id="doom-edition" style="background: linear-gradient(135deg, #0b1120 0%, #111827 55%, #064e3b 100%); padding: 30px 34px; border-radius: 16px 16px 0 0;">
+            <td id="doom-edition" style="background: linear-gradient(135deg, #111827 0%, #0f2922 55%, #064e3b 100%); background-color: #111827; padding: 32px 40px; border-radius: 16px 16px 0 0;">
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
                 <tr>
                   <td valign="top">
-                    <p style="margin: 0 0 6px 0; font-size: 11px; font-weight: 700; color: #34d399; text-transform: uppercase; letter-spacing: 1.5px;">
-                      God Emperor Doom Edition • Amherst, MA
+                    <p style="margin: 0 0 6px 0; font-size: 11px; font-weight: 700; color: #6ee7b7; text-transform: uppercase; letter-spacing: 1.5px;">
+                      God Emperor Doom Edition · Amherst, MA
                     </p>
-                    <h1 style="margin: 0 0 6px 0; font-size: 27px; font-weight: 800; color: #ffffff; letter-spacing: -0.5px;">
+                    <h1 style="margin: 0 0 6px 0; font-size: 28px; font-weight: 800; color: #ffffff; letter-spacing: -0.5px;">
                       NewsLetterz
                     </h1>
-                    <p style="margin: 0; font-size: 14px; color: #cbd5e1;">
-                      {{ date }} — 3 Technology Decrees
+                    <p style="margin: 0; font-size: 14px; color: #cbd5e1; font-weight: 400;">
+                      {{ date }} · 3 Technology Decrees
                     </p>
                   </td>
-                  <td align="right" valign="top" style="padding-left: 12px;">
+                  <td align="right" valign="top" style="padding-left: 14px;">
                     <a
                       href="#normal-edition"
-                      style="display: inline-block; padding: 8px 14px; font-size: 12px; font-weight: 700; color: #0f172a; background-color: #e2e8f0; border-radius: 999px; text-decoration: none; white-space: nowrap;"
+                      style="display: inline-block; padding: 8px 14px; font-size: 12px; font-weight: 600; color: #ecfdf5; background-color: #065f46; border: 1px solid #34d399; border-radius: 999px; text-decoration: none; white-space: nowrap;"
                     >
-                      Switch to Normal Mode ↓
+                      Normal Mode ↓
                     </a>
                   </td>
                 </tr>
               </table>
-              {% if doom_greeting %}
-              <p style="margin: 14px 0 0 0; font-size: 14px; color: #d1fae5; line-height: 1.55;">
-                {{ doom_greeting }}
-              </p>
-              {% endif %}
             </td>
           </tr>
 
-          <!-- Doom Stories Body -->
+          <!-- Main Body -->
           <tr>
-            <td style="background-color: #ffffff; padding: 26px 30px 10px 30px;">
-              {% for story in stories %}
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-bottom: 24px; background-color: #0f172a; border: 1px solid #1e293b; border-radius: 12px; overflow: hidden;">
-                {% if story.image_src %}
+            <td style="background-color: #ffffff; padding: 0;">
+
+              <!-- Section 1: Doom Decree Intro -->
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
                 <tr>
-                  <td style="padding: 0; line-height: 0;">
-                    <img
-                      src="{{ story.image_src }}"
-                      alt="{{ story.doom_headline }}"
-                      width="580"
-                      style="display: block; width: 100%; max-width: 100%; height: auto; border: 0; border-radius: 12px 12px 0 0;"
-                    />
-                  </td>
-                </tr>
-                {% endif %}
-                <tr>
-                  <td style="padding: 20px 24px 22px 24px;">
-                    <p style="margin: 0 0 10px 0;">
-                      <span style="display: inline-block; padding: 3px 10px; font-size: 11px; font-weight: 700; color: #a7f3d0; background-color: #064e3b; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.7px;">
-                        #{{ story.index }} • {{ story.category }}
-                      </span>
+                  <td style="padding: 28px 40px 12px 40px;">
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+                      <tr>
+                        <td style="border-left: 4px solid #059669; padding-left: 14px;">
+                          <h2 style="margin: 0; font-size: 18px; font-weight: 700; color: #0f172a;">
+                            Dispatches from the Citadel
+                          </h2>
+                          <p style="margin: 3px 0 0 0; font-size: 11px; color: #64748b; text-transform: uppercase; letter-spacing: 1px;">
+                            Narrated by God Emperor Doom
+                          </p>
+                        </td>
+                      </tr>
+                    </table>
+                    {% if doom_greeting %}
+                    <p style="margin: 14px 0 0 0; font-size: 14px; line-height: 1.65; color: #475569; background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px 18px;">
+                      {{ doom_greeting }}
                     </p>
-                    <h2 style="margin: 0 0 10px 0; font-size: 19px; line-height: 1.35; font-weight: 700; color: #f8fafc;">
-                      {{ story.doom_headline }}
-                    </h2>
-                    <p style="margin: 0 0 14px 0; font-size: 15px; line-height: 1.65; color: #cbd5e1;">
-                      {{ story.doom_summary }}
-                    </p>
-                    {% if story.source_url %}
-                    <a
-                      href="{{ story.source_url }}"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      style="display: inline-block; font-size: 13px; font-weight: 600; color: #34d399; text-decoration: none;"
-                    >
-                      Inspect Source at {{ story.source_name }} →
-                    </a>
-                    {% elif story.source_name %}
-                    <span style="font-size: 13px; color: #94a3b8;">
-                      Source: {{ story.source_name }}
-                    </span>
                     {% endif %}
                   </td>
                 </tr>
               </table>
-              {% endfor %}
-            </td>
-          </tr>
 
-          <!-- Normal Mode Section -->
-          <tr>
-            <td id="normal-edition" style="background-color: #f8fafc; padding: 26px 30px 14px 30px; border-top: 2px solid #cbd5e1;">
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-bottom: 14px;">
+              <!-- Doom Story Cards -->
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+                {% for story in stories %}
                 <tr>
-                  <td valign="middle">
-                    <p style="margin: 0 0 4px 0; font-size: 11px; font-weight: 700; color: #2563eb; text-transform: uppercase; letter-spacing: 1.3px;">
-                      Normal Mode
-                    </p>
-                    <h2 style="margin: 0; font-size: 20px; font-weight: 700; color: #0f172a;">
-                      Plain English Edition
-                    </h2>
+                  <td style="padding: 10px 40px 14px 40px;">
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px;">
+                      {% if story.image_src %}
+                      <tr>
+                        <td style="padding: 0; line-height: 0; border-bottom: 1px solid #e2e8f0;">
+                          <img
+                            src="{{ story.image_src }}"
+                            alt="{{ story.doom_headline }}"
+                            width="560"
+                            style="display: block; width: 100%; max-width: 100%; height: auto; border: 0; border-radius: 11px 11px 0 0;"
+                          />
+                        </td>
+                      </tr>
+                      {% endif %}
+                      <tr>
+                        <td style="padding: 20px 24px 22px 24px;">
+                          <p style="margin: 0 0 10px 0;">
+                            <span style="display: inline-block; padding: 3px 10px; font-size: 11px; font-weight: 700; color: #047857; background-color: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.6px;">
+                              0{{ story.index }} · {{ story.category }}
+                            </span>
+                          </p>
+                          <h3 style="margin: 0 0 10px 0; font-size: 19px; line-height: 1.35; font-weight: 700; color: #1a202c; letter-spacing: -0.2px;">
+                            {{ story.doom_headline }}
+                          </h3>
+                          <p style="margin: 0 0 16px 0; font-size: 15px; line-height: 1.65; color: #4a5568;">
+                            {{ story.doom_summary }}
+                          </p>
+                          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top: 1px solid #f1f5f9; padding-top: 12px;">
+                            <tr>
+                              <td style="font-size: 12px; color: #64748b;">
+                                {{ story.source_name }}
+                              </td>
+                              <td align="right">
+                                {% if story.source_url %}
+                                <a
+                                  href="{{ story.source_url }}"
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  style="font-size: 12px; font-weight: 700; color: #059669; text-decoration: none;"
+                                >
+                                  Read Article →
+                                </a>
+                                {% endif %}
+                              </td>
+                            </tr>
+                          </table>
+                        </td>
+                      </tr>
+                    </table>
                   </td>
-                  <td align="right" valign="middle" style="padding-left: 12px;">
-                    <a
-                      href="#doom-edition"
-                      style="display: inline-block; padding: 7px 13px; font-size: 12px; font-weight: 700; color: #ecfdf5; background-color: #064e3b; border-radius: 999px; text-decoration: none; white-space: nowrap;"
-                    >
-                      Back to Doom Mode ↑
-                    </a>
+                </tr>
+                {% endfor %}
+              </table>
+
+              <!-- Section Divider -->
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+                <tr>
+                  <td style="padding: 18px 40px 8px 40px;">
+                    <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 0;">
                   </td>
                 </tr>
               </table>
 
-              {% if normal_greeting %}
-              <p style="margin: 0 0 18px 0; font-size: 14px; color: #475569; line-height: 1.55;">
-                {{ normal_greeting }}
-              </p>
-              {% endif %}
-
-              {% for story in stories %}
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-bottom: 14px; background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px;">
+              <!-- Section 2: Normal Mode -->
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" id="normal-edition">
                 <tr>
-                  <td style="padding: 16px 20px;">
-                    <p style="margin: 0 0 6px 0;">
-                      <span style="display: inline-block; padding: 2px 9px; font-size: 11px; font-weight: 700; color: #1e40af; background-color: #dbeafe; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.6px;">
-                        #{{ story.index }} • {{ story.category }}
-                      </span>
+                  <td style="padding: 18px 40px 10px 40px;">
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+                      <tr>
+                        <td valign="middle" style="border-left: 4px solid #3182ce; padding-left: 14px;">
+                          <h2 style="margin: 0; font-size: 18px; font-weight: 700; color: #1a202c;">
+                            Plain English Edition
+                          </h2>
+                          <p style="margin: 3px 0 0 0; font-size: 11px; color: #64748b; text-transform: uppercase; letter-spacing: 1px;">
+                            Normal Mode · Quick Read
+                          </p>
+                        </td>
+                        <td align="right" valign="middle" style="padding-left: 12px;">
+                          <a
+                            href="#doom-edition"
+                            style="display: inline-block; padding: 7px 13px; font-size: 12px; font-weight: 600; color: #047857; background-color: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 999px; text-decoration: none; white-space: nowrap;"
+                          >
+                            Doom Mode ↑
+                          </a>
+                        </td>
+                      </tr>
+                    </table>
+                    {% if normal_greeting %}
+                    <p style="margin: 12px 0 0 0; font-size: 14px; line-height: 1.6; color: #4a5568;">
+                      {{ normal_greeting }}
                     </p>
-                    <h3 style="margin: 0 0 8px 0; font-size: 16px; line-height: 1.35; font-weight: 700; color: #0f172a;">
-                      {{ story.normal_headline }}
-                    </h3>
-                    <p style="margin: 0 0 10px 0; font-size: 14px; line-height: 1.6; color: #334155;">
-                      {{ story.normal_summary }}
-                    </p>
-                    {% if story.source_url %}
-                    <a
-                      href="{{ story.source_url }}"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      style="display: inline-block; font-size: 12px; font-weight: 600; color: #2563eb; text-decoration: none;"
-                    >
-                      Read at {{ story.source_name }} →
-                    </a>
                     {% endif %}
                   </td>
                 </tr>
+
+                {% for story in stories %}
+                <tr>
+                  <td style="padding: 8px 40px 12px 40px;">
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px;">
+                      <tr>
+                        <td style="padding: 18px 22px;">
+                          <p style="margin: 0 0 8px 0;">
+                            <span style="display: inline-block; padding: 2px 9px; font-size: 11px; font-weight: 700; color: #1e40af; background-color: #dbeafe; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.6px;">
+                              0{{ story.index }} · {{ story.category }}
+                            </span>
+                          </p>
+                          <h3 style="margin: 0 0 8px 0; font-size: 16px; line-height: 1.35; font-weight: 700; color: #1a202c;">
+                            {{ story.normal_headline }}
+                          </h3>
+                          <p style="margin: 0 0 12px 0; font-size: 14px; line-height: 1.6; color: #4a5568;">
+                            {{ story.normal_summary }}
+                          </p>
+                          {% if story.source_url %}
+                          <a
+                            href="{{ story.source_url }}"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            style="display: inline-block; font-size: 12px; font-weight: 600; color: #2563eb; text-decoration: none;"
+                          >
+                            Read at {{ story.source_name }} →
+                          </a>
+                          {% endif %}
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+                {% endfor %}
+                <tr>
+                  <td style="height: 16px;"></td>
+                </tr>
               </table>
-              {% endfor %}
+
             </td>
           </tr>
 
-          <!-- Footer -->
+          <!-- Footer (matches header weight, inspired by G-lassify) -->
           <tr>
-            <td style="background-color: #f1f5f9; padding: 18px 34px; border-top: 1px solid #e2e8f0; border-radius: 0 0 16px 16px; text-align: center;">
-              <p style="margin: 0 0 4px 0; font-size: 12px; color: #475569;">
-                Curated with <strong>{{ text_model_label }}</strong> • Imagery: <strong>{{ image_model_label }}</strong>
+            <td style="background-color: #1a202c; padding: 24px 40px; border-radius: 0 0 16px 16px;">
+              <p style="margin: 0; font-size: 13px; color: #94a3b8; text-align: center;">
+                Generated by <strong style="color: #e2e8f0;">NewsLetterz</strong> · {{ text_model_label }} &amp; {{ image_model_label }}
               </p>
-              <p style="margin: 0; font-size: 11px; color: #64748b;">
-                Delivered for your 7:00 AM wake-up in Amherst, MA ({{ timezone_name }})
+              <p style="margin: 6px 0 0 0; font-size: 12px; color: #64748b; text-align: center;">
+                Amherst, MA Morning Edition ({{ timezone_name }}) · {{ date }}
               </p>
             </td>
           </tr>
