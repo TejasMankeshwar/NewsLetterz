@@ -1,0 +1,69 @@
+name: Send Daily Tech Digest
+
+on:
+  schedule:
+    # Target delivery: 7:00 AM America/New_York (Amherst, MA).
+    # GitHub Actions free-tier `schedule` triggers can experience multi-hour queue delays,
+    # so this runs early as a backup. For exact 7:00 AM ET delivery (with automatic EST/EDT
+    # handling), trigger `workflow_dispatch` via a scheduler like cron-job.org; the
+    # built-in `was_digest_sent_today` check prevents duplicate emails.
+    - cron: '37 3 * * *'
+
+  workflow_dispatch:
+
+concurrency:
+  group: tech-digest
+  cancel-in-progress: false
+
+jobs:
+  send-digest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Create credentials.json
+        run: |
+          cat <<'__GMAIL_CREDENTIALS_EOF__' > credentials.json
+          ${{ secrets.GMAIL_CREDENTIALS_JSON }}
+          __GMAIL_CREDENTIALS_EOF__
+
+      - name: Create token.json
+        run: |
+          cat <<'__GMAIL_TOKEN_EOF__' > token.json
+          ${{ secrets.GMAIL_TOKEN_JSON }}
+          __GMAIL_TOKEN_EOF__
+
+      - name: Run NewsLetterz Tech Digest
+        run: |
+          set -o pipefail
+          mkdir -p logs
+          python -m src.main 2>&1 | tee logs/newsletterz.log
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GMAIL_ADDRESS: ${{ secrets.GMAIL_ADDRESS }}
+          TIMEZONE: America/New_York
+          GEMINI_TEXT_MODEL: gemini-4-hydrogen
+          GEMINI_IMAGE_MODEL: gemini-nano-banana-2.1
+          IMAGE_PROVIDER: article_image
+          NEWS_SOURCE_MODE: rss
+          LOG_LEVEL: INFO
+
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: newsletterz-logs
+          path: logs/

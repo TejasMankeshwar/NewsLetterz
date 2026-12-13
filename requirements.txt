@@ -1,0 +1,19 @@
+# Gemini AI SDK (Interactions API + Nano Banana)
+google-genai>=3.8.0
+pydantic>=2.0.0
+
+# Gmail API
+google-api-python-client>=2.100.0
+google-auth-httplib2>=0.2.0
+google-auth-oauthlib>=1.2.0
+
+# Email HTML templating & image optimization
+Jinja2>=3.1.0
+Pillow>=10.0.0
+resvg-py>=0.5.0
+
+# Environment configuration
+python-dotenv>=1.0.0
+
+# Testing
+pytest>=8.0.0
