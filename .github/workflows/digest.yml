@@ -15,6 +15,11 @@ on:
         default: false
         type: boolean
 
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
 concurrency:
   group: tech-digest
   cancel-in-progress: false
@@ -23,6 +28,9 @@ jobs:
   send-digest:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -51,6 +59,7 @@ jobs:
           __GMAIL_TOKEN_EOF__
 
       - name: Run NewsLetterz Tech Digest
+        id: run_digest
         run: |
           set -o pipefail
           mkdir -p logs
@@ -58,7 +67,7 @@ jobs:
           if [ "${{ inputs.force }}" = "true" ]; then
             FORCE_FLAG="--force"
           fi
-          python -m src.main $FORCE_FLAG 2>&1 | tee logs/newsletterz.log
+          python -m src.main --web-dir site $FORCE_FLAG 2>&1 | tee logs/newsletterz.log
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GMAIL_ADDRESS: ${{ secrets.GMAIL_ADDRESS }}
@@ -67,7 +76,23 @@ jobs:
           GEMINI_IMAGE_MODEL: gemini-nano-banana-2.1
           IMAGE_PROVIDER: article_image
           NEWS_SOURCE_MODE: rss
+          WEB_VIEW_URL: https://tejasmankeshwar.github.io/NewsLetterz/?mode=normal
           LOG_LEVEL: INFO
+
+      - name: Configure GitHub Pages
+        if: steps.run_digest.outputs.web_built == 'true'
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        if: steps.run_digest.outputs.web_built == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        if: steps.run_digest.outputs.web_built == 'true'
+        uses: actions/deploy-pages@v4
 
       - name: Upload logs
         if: always()

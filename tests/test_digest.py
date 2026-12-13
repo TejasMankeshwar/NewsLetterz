@@ -9,7 +9,7 @@ from zoneinfo import ZoneInfo
 
 from PIL import Image
 
-from src.digest_builder import build_digest_html
+from src.digest_builder import build_digest_html, build_web_html
 from src.gmail_sender import build_mime_message, was_digest_sent_today
 from src.image_generator import (
     EMAIL_IMAGE_WIDTH,
@@ -308,7 +308,7 @@ def test_gemini_svg_extraction_and_rasterization():
         assert img.size == (640, 360)
 
 
-def test_build_digest_html_dual_mode_and_jump_links():
+def test_build_digest_html_doom_only_with_web_link():
     digest = _sample_digest()
     img_bytes = optimize_image_for_email(_make_png_bytes())
     images = [
@@ -318,21 +318,54 @@ def test_build_digest_html_dual_mode_and_jump_links():
     ]
     dt = datetime(2026, 12, 12, 7, 0, tzinfo=ZoneInfo("America/New_York"))
 
-    cid_html = build_digest_html(digest, images, date=dt, use_cid=True, image_provider="article_image")
+    cid_html = build_digest_html(
+        digest,
+        images,
+        date=dt,
+        use_cid=True,
+        image_provider="article_image",
+        web_view_url="https://tejasmankeshwar.github.io/NewsLetterz/?mode=normal",
+    )
     assert 'src="cid:story_1"' in cid_html
     assert 'src="cid:story_2"' not in cid_html
     assert 'src="cid:story_3"' in cid_html
-    assert 'href="#normal-edition"' in cid_html
-    assert 'id="normal-edition"' in cid_html
-    assert 'href="#doom-edition"' in cid_html
+    assert 'href="https://tejasmankeshwar.github.io/NewsLetterz/?mode=normal"' in cid_html
+    assert "Normal Mode ↗" in cid_html
     assert "God Emperor Doom Edition" in cid_html
-    assert "Plain English Edition" in cid_html
     assert digest.stories[0].doom_headline in cid_html
-    assert digest.stories[0].normal_headline in cid_html
+    assert "Plain English Edition" not in cid_html
+    assert digest.stories[0].normal_headline not in cid_html
 
-    preview_html = build_digest_html(digest, images, date=dt, use_cid=False, image_provider="article_image")
+    preview_html = build_digest_html(
+        digest,
+        images,
+        date=dt,
+        use_cid=False,
+        image_provider="article_image",
+        web_view_url="web/index.html?mode=normal",
+    )
     assert 'src="story_1.jpg"' in preview_html
     assert 'src="story_3.jpg"' in preview_html
+    assert 'href="web/index.html?mode=normal"' in preview_html
+
+
+def test_build_web_html_interactive_toggle():
+    digest = _sample_digest()
+    img_bytes = optimize_image_for_email(_make_png_bytes())
+    images = [
+        GeneratedImage(cid="story_1", filename="story_1.jpg", mime_type="image/jpeg", data=img_bytes),
+        None,
+        GeneratedImage(cid="story_3", filename="story_3.jpg", mime_type="image/jpeg", data=img_bytes),
+    ]
+    dt = datetime(2026, 12, 12, 7, 0, tzinfo=ZoneInfo("America/New_York"))
+
+    web_html = build_web_html(digest, images, date=dt, image_provider="article_image")
+    assert 'src="story_1.jpg"' in web_html
+    assert 'src="story_3.jpg"' in web_html
+    assert digest.stories[0].normal_headline in web_html
+    assert digest.stories[0].doom_headline in web_html
+    assert 'id="btn-normal"' in web_html
+    assert 'id="btn-doom"' in web_html
 
 
 def test_build_mime_message_attaches_inline_cid_images():

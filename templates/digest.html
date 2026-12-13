@@ -15,7 +15,7 @@
 
           <!-- Header -->
           <tr>
-            <td id="doom-edition" style="background: linear-gradient(135deg, #111827 0%, #0f2922 55%, #064e3b 100%); background-color: #111827; padding: 32px 40px; border-radius: 16px 16px 0 0;">
+            <td style="background: linear-gradient(135deg, #111827 0%, #0f2922 55%, #064e3b 100%); background-color: #111827; padding: 32px 40px; border-radius: 16px 16px 0 0;">
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
                 <tr>
                   <td valign="top">
@@ -29,24 +29,28 @@
                       {{ date }} · 3 Technology Decrees
                     </p>
                   </td>
+                  {% if web_view_url %}
                   <td align="right" valign="top" style="padding-left: 14px;">
                     <a
-                      href="#normal-edition"
+                      href="{{ web_view_url }}"
+                      target="_blank"
+                      rel="noopener noreferrer"
                       style="display: inline-block; padding: 8px 14px; font-size: 12px; font-weight: 600; color: #ecfdf5; background-color: #065f46; border: 1px solid #34d399; border-radius: 999px; text-decoration: none; white-space: nowrap;"
                     >
-                      Normal Mode ↓
+                      Normal Mode ↗
                     </a>
                   </td>
+                  {% endif %}
                 </tr>
               </table>
             </td>
           </tr>
 
-          <!-- Main Body -->
+          <!-- Main Body (God Emperor Doom Only) -->
           <tr>
             <td style="background-color: #ffffff; padding: 0;">
 
-              <!-- Section 1: Doom Decree Intro -->
+              <!-- Decree Intro -->
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
                 <tr>
                   <td style="padding: 28px 40px 12px 40px;">
@@ -127,82 +131,6 @@
                   </td>
                 </tr>
                 {% endfor %}
-              </table>
-
-              <!-- Section Divider -->
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
-                <tr>
-                  <td style="padding: 18px 40px 8px 40px;">
-                    <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 0;">
-                  </td>
-                </tr>
-              </table>
-
-              <!-- Section 2: Normal Mode -->
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" id="normal-edition">
-                <tr>
-                  <td style="padding: 18px 40px 10px 40px;">
-                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
-                      <tr>
-                        <td valign="middle" style="border-left: 4px solid #3182ce; padding-left: 14px;">
-                          <h2 style="margin: 0; font-size: 18px; font-weight: 700; color: #1a202c;">
-                            Plain English Edition
-                          </h2>
-                          <p style="margin: 3px 0 0 0; font-size: 11px; color: #64748b; text-transform: uppercase; letter-spacing: 1px;">
-                            Normal Mode · Quick Read
-                          </p>
-                        </td>
-                        <td align="right" valign="middle" style="padding-left: 12px;">
-                          <a
-                            href="#doom-edition"
-                            style="display: inline-block; padding: 7px 13px; font-size: 12px; font-weight: 600; color: #047857; background-color: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 999px; text-decoration: none; white-space: nowrap;"
-                          >
-                            Doom Mode ↑
-                          </a>
-                        </td>
-                      </tr>
-                    </table>
-                    {% if normal_greeting %}
-                    <p style="margin: 12px 0 0 0; font-size: 14px; line-height: 1.6; color: #4a5568;">
-                      {{ normal_greeting }}
-                    </p>
-                    {% endif %}
-                  </td>
-                </tr>
-
-                {% for story in stories %}
-                <tr>
-                  <td style="padding: 8px 40px 12px 40px;">
-                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px;">
-                      <tr>
-                        <td style="padding: 18px 22px;">
-                          <p style="margin: 0 0 8px 0;">
-                            <span style="display: inline-block; padding: 2px 9px; font-size: 11px; font-weight: 700; color: #1e40af; background-color: #dbeafe; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.6px;">
-                              0{{ story.index }} · {{ story.category }}
-                            </span>
-                          </p>
-                          <h3 style="margin: 0 0 8px 0; font-size: 16px; line-height: 1.35; font-weight: 700; color: #1a202c;">
-                            {{ story.normal_headline }}
-                          </h3>
-                          <p style="margin: 0 0 12px 0; font-size: 14px; line-height: 1.6; color: #4a5568;">
-                            {{ story.normal_summary }}
-                          </p>
-                          {% if story.source_url %}
-                          <a
-                            href="{{ story.source_url }}"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            style="display: inline-block; font-size: 12px; font-weight: 600; color: #2563eb; text-decoration: none;"
-                          >
-                            Read at {{ story.source_name }} →
-                          </a>
-                          {% endif %}
-                        </td>
-                      </tr>
-                    </table>
-                  </td>
-                </tr>
-                {% endfor %}
                 <tr>
                   <td style="height: 16px;"></td>
                 </tr>
@@ -211,7 +139,7 @@
             </td>
           </tr>
 
-          <!-- Footer (matches header weight, inspired by G-lassify) -->
+          <!-- Footer -->
           <tr>
             <td style="background-color: #1a202c; padding: 24px 40px; border-radius: 0 0 16px 16px;">
               <p style="margin: 0; font-size: 13px; color: #94a3b8; text-align: center;">

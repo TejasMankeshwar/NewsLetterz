@@ -53,6 +53,10 @@ TECH_TOPICS = os.getenv(
 ).strip()
 LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO").upper()
 SUBJECT_PREFIX = "Daily Tech Digest"
+WEB_VIEW_URL = os.getenv(
+    "WEB_VIEW_URL",
+    "https://tejasmankeshwar.github.io/NewsLetterz/?mode=normal",
+).strip()
 
 # ── Gmail API Scopes ───────────────────────────────────────────────────────
 SCOPES = [

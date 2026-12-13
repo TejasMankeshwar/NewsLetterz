@@ -16,8 +16,9 @@ token*.json
 *.pem
 *.key
 
-# Local previews & logs
+# Local previews, web build & logs
 preview/
+site/
 logs/
 *.log
 

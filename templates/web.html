@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="normal">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>NewsLetterz – {{ date_short }}</title>
+  <script>
+    (function () {
+      try {
+        var params = new URLSearchParams(window.location.search);
+        var m = (params.get("mode") || "normal").toLowerCase();
+        document.documentElement.dataset.mode = m === "doom" ? "doom" : "normal";
+      } catch (e) {
+        document.documentElement.dataset.mode = "normal";
+      }
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: light-dark(#f0f2f5, #0b1120);
+      --surface: light-dark(#ffffff, #111827);
+      --card: light-dark(#ffffff, #1e293b);
+      --subtle: light-dark(#f8fafc, #0f172a);
+      --border: light-dark(#e2e8f0, #334155);
+      --text: light-dark(#1a202c, #f1f5f9);
+      --muted: light-dark(#4a5568, #cbd5e1);
+      --dim: light-dark(#64748b, #94a3b8);
+      --accent-normal: #2563eb;
+      --accent-normal-bg: light-dark(#dbeafe, #1e3a8a);
+      --accent-normal-fg: light-dark(#1e40af, #bfdbfe);
+      --accent-doom: #059669;
+      --accent-doom-bg: light-dark(#ecfdf5, #064e3b);
+      --accent-doom-fg: light-dark(#047857, #a7f3d0);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 28px 16px 48px;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      background-color: var(--surface);
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+    }
+
+    .header {
+      padding: 32px 36px;
+      color: #ffffff;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      transition: background 0.25s ease;
+    }
+
+    html[data-mode="doom"] .header {
+      background: linear-gradient(135deg, #111827 0%, #0f2922 55%, #064e3b 100%);
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    .eyebrow {
+      margin: 0 0 6px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: #93c5fd;
+    }
+
+    html[data-mode="doom"] .eyebrow {
+      color: #6ee7b7;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: #ffffff;
+    }
+
+    .subtitle {
+      margin: 0;
+      font-size: 14px;
+      color: #cbd5e1;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background-color: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 999px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .mode-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background-color 0.18s ease, color 0.18s ease;
+    }
+
+    .mode-btn:focus-visible {
+      outline: 2px solid #ffffff;
+      outline-offset: 2px;
+    }
+
+    .mode-btn[aria-pressed="true"] {
+      background-color: #ffffff;
+      color: #0f172a;
+    }
+
+    .content {
+      padding: 28px 36px 24px;
+    }
+
+    .section-head {
+      border-left: 4px solid var(--accent-normal);
+      padding-left: 14px;
+      margin-bottom: 14px;
+    }
+
+    html[data-mode="doom"] .section-head {
+      border-left-color: var(--accent-doom);
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .section-head p {
+      margin: 3px 0 0;
+      font-size: 11px;
+      color: var(--dim);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .greeting-box {
+      margin: 0 0 22px;
+      padding: 14px 18px;
+      font-size: 14px;
+      line-height: 1.65;
+      color: var(--muted);
+      background-color: var(--subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .card {
+      margin-bottom: 22px;
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .card img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-body {
+      padding: 20px 24px 22px;
+    }
+
+    .badge {
+      display: inline-block;
+      margin-bottom: 10px;
+      padding: 3px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--accent-normal-fg);
+      background-color: var(--accent-normal-bg);
+    }
+
+    html[data-mode="doom"] .badge {
+      color: var(--accent-doom-fg);
+      background-color: var(--accent-doom-bg);
+    }
+
+    .card h3 {
+      margin: 0 0 10px;
+      font-size: 19px;
+      line-height: 1.35;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+    }
+
+    .card p.summary {
+      margin: 0 0 16px;
+      font-size: 15px;
+      line-height: 1.65;
+      color: var(--muted);
+    }
+
+    .card-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      font-size: 12px;
+      color: var(--dim);
+    }
+
+    .card-foot a {
+      font-weight: 700;
+      color: var(--accent-normal);
+      text-decoration: none;
+    }
+
+    html[data-mode="doom"] .card-foot a {
+      color: var(--accent-doom);
+    }
+
+    .card-foot a:hover {
+      text-decoration: underline;
+    }
+
+    .footer {
+      background-color: #1a202c;
+      padding: 22px 36px;
+      text-align: center;
+      font-size: 12px;
+      color: #94a3b8;
+    }
+
+    .footer p {
+      margin: 4px 0;
+    }
+
+    html[data-mode="normal"] .only-doom {
+      display: none;
+    }
+
+    html[data-mode="doom"] .only-normal {
+      display: none;
+    }
+
+    @media (max-width: 600px) {
+      .header, .content, .footer {
+        padding-left: 20px;
+        padding-right: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <div class="header-top">
+        <div>
+          <p class="eyebrow">
+            <span class="only-normal">Plain English Edition · Amherst, MA</span>
+            <span class="only-doom">God Emperor Doom Edition · Amherst, MA</span>
+          </p>
+          <h1>NewsLetterz</h1>
+          <p class="subtitle">{{ date }} · 3 Technology Stories</p>
+        </div>
+
+        <div class="mode-switch" role="group" aria-label="Reading mode">
+          <button type="button" class="mode-btn" id="btn-normal" aria-pressed="true">Normal Mode</button>
+          <button type="button" class="mode-btn" id="btn-doom" aria-pressed="false">Doom Mode</button>
+        </div>
+      </div>
+    </header>
+
+    <section class="content">
+      <div class="section-head">
+        <h2>
+          <span class="only-normal">Morning Tech Briefing</span>
+          <span class="only-doom">Dispatches from the Citadel</span>
+        </h2>
+        <p>
+          <span class="only-normal">Normal Mode · Plain English</span>
+          <span class="only-doom">Narrated by God Emperor Doom</span>
+        </p>
+      </div>
+
+      {% if normal_greeting or doom_greeting %}
+      <p class="greeting-box">
+        {% if normal_greeting %}<span class="only-normal">{{ normal_greeting }}</span>{% endif %}
+        {% if doom_greeting %}<span class="only-doom">{{ doom_greeting }}</span>{% endif %}
+      </p>
+      {% endif %}
+
+      {% for story in stories %}
+      <article class="card">
+        {% if story.image_src %}
+        <img src="{{ story.image_src }}" alt="{{ story.normal_headline }}" loading="lazy">
+        {% endif %}
+        <div class="card-body">
+          <span class="badge">0{{ story.index }} · {{ story.category }}</span>
+          <h3>
+            <span class="only-normal">{{ story.normal_headline }}</span>
+            <span class="only-doom">{{ story.doom_headline }}</span>
+          </h3>
+          <p class="summary">
+            <span class="only-normal">{{ story.normal_summary }}</span>
+            <span class="only-doom">{{ story.doom_summary }}</span>
+          </p>
+          <div class="card-foot">
+            <span>{{ story.source_name }}</span>
+            {% if story.source_url %}
+            <a href="{{ story.source_url }}" target="_blank" rel="noopener noreferrer">Read Article →</a>
+            {% endif %}
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </section>
+
+    <footer class="footer">
+      <p>Generated by <strong style="color: #e2e8f0;">NewsLetterz</strong> · {{ text_model_label }} &amp; {{ image_model_label }}</p>
+      <p style="color: #64748b;">Amherst, MA Morning Edition ({{ timezone_name }}) · {{ date }}</p>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      var btnNormal = document.getElementById("btn-normal");
+      var btnDoom = document.getElementById("btn-doom");
+
+      function setMode(mode, syncUrl) {
+        var normalized = mode === "doom" ? "doom" : "normal";
+        document.documentElement.dataset.mode = normalized;
+        btnNormal.setAttribute("aria-pressed", String(normalized === "normal"));
+        btnDoom.setAttribute("aria-pressed", String(normalized === "doom"));
+        if (syncUrl && window.history && window.history.replaceState) {
+          var url = new URL(window.location.href);
+          url.searchParams.set("mode", normalized);
+          window.history.replaceState({}, "", url.toString());
+        }
+      }
+
+      btnNormal.addEventListener("click", function () { setMode("normal", true); });
+      btnDoom.addEventListener("click", function () { setMode("doom", true); });
+      setMode(document.documentElement.dataset.mode || "normal", false);
+    })();
+  </script>
+</body>
+</html>

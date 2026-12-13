@@ -1,6 +1,8 @@
 """
 NewsLetterz Digest Builder
-Pairs curated tech stories (God Emperor Doom + Normal modes) with images and renders HTML.
+Pairs curated tech stories with images and renders:
+  - Doom-only HTML email (with external Normal Mode link)
+  - Interactive GitHub Pages web viewer (Normal <-> Doom toggle)
 """
 
 from dataclasses import dataclass
@@ -15,6 +17,7 @@ from src.config import (
     IMAGE_PROVIDER,
     TEMPLATES_DIR,
     TIMEZONE,
+    WEB_VIEW_URL,
     logger,
 )
 from src.image_generator import GeneratedImage
@@ -23,7 +26,7 @@ from src.news_fetcher import TechDigest
 
 @dataclass
 class StoryCard:
-    """View model passed into the Jinja2 HTML digest template."""
+    """View model passed into the Jinja2 HTML templates."""
 
     index: int
     doom_headline: str
@@ -53,26 +56,11 @@ def _humanize_image_provider(provider: str) -> str:
     return labels.get(provider.lower(), provider)
 
 
-def build_digest_html(
+def _build_cards(
     digest: TechDigest,
     images: list[GeneratedImage | None],
-    date: datetime | None = None,
-    use_cid: bool = True,
-    image_provider: str | None = None,
-) -> str:
-    """
-    Render the HTML digest email from curated dual-mode stories and images.
-
-    Args:
-        digest: Structured TechDigest containing 3 stories in Doom + Normal modes.
-        images: List of GeneratedImage (or None) matching each story.
-        date: Local datetime for the Amherst, MA header.
-        use_cid: When True, sets img src to 'cid:<id>' for inline Gmail delivery;
-            when False, sets img src to local filename for browser preview.
-    """
-    if date is None:
-        date = datetime.now(ZoneInfo(TIMEZONE))
-
+    use_cid: bool,
+) -> list[StoryCard]:
     cards: list[StoryCard] = []
     for idx, story in enumerate(digest.stories, start=1):
         img = images[idx - 1] if idx - 1 < len(images) else None
@@ -94,14 +82,29 @@ def build_digest_html(
                 image_src=image_src,
             )
         )
+    return cards
 
+
+def _render_template(
+    template_name: str,
+    digest: TechDigest,
+    images: list[GeneratedImage | None],
+    date: datetime | None,
+    use_cid: bool,
+    image_provider: str | None,
+    web_view_url: str | None = None,
+) -> str:
+    if date is None:
+        date = datetime.now(ZoneInfo(TIMEZONE))
+
+    cards = _build_cards(digest, images, use_cid=use_cid)
     env = Environment(
         loader=FileSystemLoader(str(TEMPLATES_DIR)),
         autoescape=True,
     )
-    template = env.get_template("digest.html")
+    template = env.get_template(template_name)
 
-    html = template.render(
+    return template.render(
         date=date.strftime("%A, %B %d, %Y"),
         date_short=date.strftime("%B %d"),
         doom_greeting=digest.doom_greeting,
@@ -110,10 +113,49 @@ def build_digest_html(
         text_model_label=_humanize_model_name(GEMINI_TEXT_MODEL),
         image_model_label=_humanize_image_provider(image_provider or IMAGE_PROVIDER),
         timezone_name=TIMEZONE,
+        web_view_url=WEB_VIEW_URL if web_view_url is None else web_view_url,
     )
 
-    logger.info(
-        f"Digest HTML rendered ({len(cards)} dual-mode stories, "
-        f"{sum(1 for c in cards if c.image_src)} inline images)."
+
+def build_digest_html(
+    digest: TechDigest,
+    images: list[GeneratedImage | None],
+    date: datetime | None = None,
+    use_cid: bool = True,
+    image_provider: str | None = None,
+    web_view_url: str | None = None,
+) -> str:
+    """Render the God Emperor Doom-only HTML email with a Normal Mode web link."""
+    html = _render_template(
+        template_name="digest.html",
+        digest=digest,
+        images=images,
+        date=date,
+        use_cid=use_cid,
+        image_provider=image_provider,
+        web_view_url=web_view_url,
     )
+    logger.info(
+        f"Email HTML rendered (Doom-only, {len(digest.stories)} stories, "
+        f"{sum(1 for i in images if i is not None)} inline images)."
+    )
+    return html
+
+
+def build_web_html(
+    digest: TechDigest,
+    images: list[GeneratedImage | None],
+    date: datetime | None = None,
+    image_provider: str | None = None,
+) -> str:
+    """Render the interactive GitHub Pages HTML page with Normal <-> Doom mode toggle."""
+    html = _render_template(
+        template_name="web.html",
+        digest=digest,
+        images=images,
+        date=date,
+        use_cid=False,
+        image_provider=image_provider,
+    )
+    logger.info("Interactive web viewer HTML rendered.")
     return html
