@@ -77,6 +77,10 @@ jobs:
           IMAGE_PROVIDER: article_image
           NEWS_SOURCE_MODE: rss
           WEB_VIEW_URL: https://tejasmankeshwar.github.io/NewsLetterz/?mode=normal
+          THEME_PRIMARY: "#1C403B"
+          THEME_SECONDARY: "#6BBD99"
+          THEME_TEXT: "#F5EEDD"
+          THEME_TERTIARY: "#255B3F"
           LOG_LEVEL: INFO
 
       - name: Configure GitHub Pages

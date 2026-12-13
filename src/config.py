@@ -89,10 +89,10 @@ def build_theme_colors(
     tertiary: str,
 ) -> dict[str, str]:
     """Build normalized theme dictionary including contrast-safe button text."""
-    p = normalize_hex_color(primary, "#16587B")
-    s = normalize_hex_color(secondary, "#84B3CE")
+    p = normalize_hex_color(primary, "#1C403B")
+    s = normalize_hex_color(secondary, "#6BBD99")
     t = normalize_hex_color(text, "#F5EEDD")
-    ter = normalize_hex_color(tertiary, "#84B3CE")
+    ter = normalize_hex_color(tertiary, "#255B3F")
     return {
         "primary": p,
         "secondary": s,
@@ -103,10 +103,10 @@ def build_theme_colors(
 
 
 THEME_COLORS = build_theme_colors(
-    primary=os.getenv("THEME_PRIMARY", "#16587B"),
-    secondary=os.getenv("THEME_SECONDARY", "#84B3CE"),
+    primary=os.getenv("THEME_PRIMARY", "#1C403B"),
+    secondary=os.getenv("THEME_SECONDARY", "#6BBD99"),
     text=os.getenv("THEME_TEXT", "#F5EEDD"),
-    tertiary=os.getenv("THEME_TERTIARY", "#84B3CE"),
+    tertiary=os.getenv("THEME_TERTIARY", "#255B3F"),
 )
 
 # ── Gmail API Scopes ───────────────────────────────────────────────────────

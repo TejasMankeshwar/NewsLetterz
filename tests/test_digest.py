@@ -333,9 +333,10 @@ def test_build_digest_html_doom_only_with_web_link():
     assert 'src="cid:story_3"' in cid_html
     assert 'href="https://tejasmankeshwar.github.io/NewsLetterz/?mode=normal"' in cid_html
     assert "Normal Mode ↗" in cid_html
-    assert "#16587B" in cid_html
-    assert "#84B3CE" in cid_html
+    assert "#1C403B" in cid_html
+    assert "#6BBD99" in cid_html
     assert "#F5EEDD" in cid_html
+    assert "#255B3F" in cid_html
     assert "linear-gradient" not in cid_html
     assert digest.stories[0].doom_headline in cid_html
     assert digest.stories[0].normal_headline not in cid_html
@@ -367,9 +368,10 @@ def test_build_web_html_interactive_toggle():
     web_html = build_web_html(digest, images, date=dt, image_provider="article_image")
     assert 'src="story_1.jpg"' in web_html
     assert 'src="story_3.jpg"' in web_html
-    assert "#16587B" in web_html
-    assert "#84B3CE" in web_html
+    assert "#1C403B" in web_html
+    assert "#6BBD99" in web_html
     assert "#F5EEDD" in web_html
+    assert "#255B3F" in web_html
     assert "linear-gradient" not in web_html
     assert digest.stories[0].normal_headline in web_html
     assert digest.stories[0].doom_headline in web_html
