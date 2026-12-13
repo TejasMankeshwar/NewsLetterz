@@ -59,4 +59,18 @@ In your GitHub repository under **Settings → Secrets and variables → Actions
 | `GMAIL_CREDENTIALS_JSON` | Full contents of `credentials.json` |
 | `GMAIL_TOKEN_JSON` | Full contents of `token.json` |
 
-> **Exact 7:00 AM Amherst, MA Tip:** Because GitHub Actions free-tier `schedule` triggers can queue for several hours, [`.github/workflows/digest.yml`](.github/workflows/digest.yml) keeps the `schedule` cron as a backup and exposes `workflow_dispatch`. You can point a free scheduler like `cron-job.org` at `POST /repos/<owner>/<repo>/actions/workflows/digest.yml/dispatches` at **7:00 AM `America/New_York`** (which automatically handles EST/EDT transitions); `was_digest_sent_today()` ensures you never receive duplicate emails.
+> **Exact 7:00 AM Amherst, MA Setup (`cron-job.org`):**
+> Because GitHub Actions free-tier `schedule` triggers can queue unpredictably, [`.github/workflows/digest.yml`](.github/workflows/digest.yml) sets `15 12 * * *` UTC (`7:15 AM EST` / `8:15 AM EDT`) as a morning backup and uses `workflow_dispatch` for exact wake-up timing:
+> 1. Create a GitHub Fine-grained PAT (or classic PAT with `repo` / `workflow` scope) with **Actions: Read and write** permission on `TejasMankeshwar/NewsLetterz`.
+> 2. On [cron-job.org](https://cron-job.org), create a cronjob:
+>    - **URL:** `https://api.github.com/repos/TejasMankeshwar/NewsLetterz/actions/workflows/digest.yml/dispatches`
+>    - **Schedule:** Every day at **6:58 AM** (`06:58`) — gives GitHub Actions ~2 minutes to run so the email lands right at **7:00 AM**
+>    - **Timezone:** `America/New_York` (handles EST/EDT automatically)
+>    - **Request Method:** `POST`
+>    - **Headers:**
+>      - `Accept`: `application/vnd.github+json`
+>      - `Authorization`: `Bearer <YOUR_GITHUB_PAT>`
+>      - `X-GitHub-Api-Version`: `2022-11-28`
+>      - `Content-Type`: `application/json`
+>    - **Request Body:** `{"ref":"main"}`
+> 3. Use **Test run** in `cron-job.org` (expect HTTP `204 No Content`). `was_digest_sent_today()` ensures the backup schedule will not send a second email on the same day.
