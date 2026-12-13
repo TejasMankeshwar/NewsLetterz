@@ -26,10 +26,10 @@ from src.config import (
     logger,
     validate_config,
 )
-from src.digest_builder import build_digest_html, build_web_html
+from src.digest_builder import build_digest_html, build_playground_html, build_web_html
 from src.gmail_sender import send_digest, was_digest_sent_today
-from src.image_generator import generate_digest_images
-from src.news_fetcher import fetch_tech_news
+from src.image_generator import GeneratedImage, generate_digest_images
+from src.news_fetcher import TechDigest, TechStory, fetch_tech_news
 
 
 def _write_web_bundle(target_dir: Path, web_html: str, images: list) -> Path:
@@ -48,10 +48,12 @@ def _write_web_bundle(target_dir: Path, web_html: str, images: list) -> Path:
 def _save_dry_run_preview(
     email_html: str,
     web_html: str,
+    playground_html: str,
     images: list,
+    digest: TechDigest,
     preview_subdir: str | None = None,
-) -> tuple[Path, Path]:
-    """Write preview email HTML, interactive web viewer, and images locally."""
+) -> tuple[Path, Path, Path]:
+    """Write preview email HTML, web viewer, color playground, images, and cached JSON."""
     target_dir = PREVIEW_DIR / preview_subdir if preview_subdir else PREVIEW_DIR
     target_dir.mkdir(parents=True, exist_ok=True)
     for img in images:
@@ -59,11 +61,113 @@ def _save_dry_run_preview(
             continue
         (target_dir / img.filename).write_bytes(img.data)
 
+    (target_dir / "last_digest.json").write_text(
+        digest.model_dump_json(indent=2), encoding="utf-8"
+    )
+
     preview_html_path = target_dir / "digest.html"
     preview_html_path.write_text(email_html, encoding="utf-8")
 
+    playground_path = target_dir / "color_playground.html"
+    playground_path.write_text(playground_html, encoding="utf-8")
+
     web_index_path = _write_web_bundle(target_dir / "web", web_html, images)
-    return preview_html_path, web_index_path
+    return preview_html_path, web_index_path, playground_path
+
+
+def _sample_static_digest() -> TechDigest:
+    """Built-in sample stories so `--static` works even before any live run."""
+    return TechDigest(
+        doom_greeting="Citizens of Battleworld, behold the static preview.",
+        normal_greeting="Static preview of today's technology briefing.",
+        stories=[
+            TechStory(
+                doom_headline="Mortal Alchemists Beg Lawmakers to Chain Frontier AI",
+                doom_summary=(
+                    "Former safety insiders from OpenAI and Anthropic now appeal to mortal "
+                    "lawmakers for legislation slowing frontier AI development. Competitive "
+                    "pressures inside both labs eroded internal guardrails—proving once again "
+                    "that Silicon Valley requires external restraint."
+                ),
+                normal_headline="Former OpenAI and Anthropic Staff Urge AI Safety Laws",
+                normal_summary=(
+                    "Former safety employees from OpenAI and Anthropic are advocating for "
+                    "legislation to slow down frontier AI development, warning that internal "
+                    "safety efforts have been undermined by competitive pressures."
+                ),
+                category="AI",
+                source_name="TechCrunch",
+                source_url="https://techcrunch.com/",
+                image_prompt="",
+            ),
+            TechStory(
+                doom_headline="Shattered Windows Fortresses Fall to NemesIIS Marauders",
+                doom_summary=(
+                    "A critical Windows vulnerability has sparked mass exploitation across "
+                    "thousands of unpatched organizations. Many oblivious administrators remain "
+                    "unaware their networks are breached—a grim lesson in porous mortal code."
+                ),
+                normal_headline="Critical Windows Vulnerability Under Mass Exploitation",
+                normal_summary=(
+                    "A critical Windows flaw is facing active mass exploitation via NemesIIS "
+                    "attacks across thousands of organizations, with security teams urged to "
+                    "audit and patch exposed systems immediately."
+                ),
+                category="Cybersecurity",
+                source_name="Ars Technica",
+                source_url="https://arstechnica.com/",
+                image_prompt="",
+            ),
+            TechStory(
+                doom_headline="Seagate Empties Its Vaults as Storage Tributes Triple",
+                doom_summary=(
+                    "Amid a fourteen-quarter shortage, Seagate has sold out next year's entire "
+                    "hard drive supply while raising prices with no ceiling in sight, driving "
+                    "margins from twenty to sixty percent."
+                ),
+                normal_headline="Seagate Sells Out Next Year's HDD Supply Amid Shortage",
+                normal_summary=(
+                    "Seagate has sold out next year's hard disk drive supply during an ongoing "
+                    "14-quarter storage shortage, lifting profit margins from 20 percent to "
+                    "60 percent as buyers absorb steady price hikes."
+                ),
+                category="Hardware",
+                source_name="Tom's Hardware",
+                source_url="https://www.tomshardware.com/",
+                image_prompt="",
+            ),
+        ],
+    )
+
+
+def _load_static_preview(preview_subdir: str | None = None) -> tuple[TechDigest, list[GeneratedImage | None]]:
+    """Load cached digest JSON (or built-in sample) + local preview images in <0.1s."""
+    target_dir = PREVIEW_DIR / preview_subdir if preview_subdir else PREVIEW_DIR
+    cache_file = target_dir / "last_digest.json"
+    if cache_file.exists():
+        digest = TechDigest.model_validate_json(cache_file.read_text(encoding="utf-8"))
+    else:
+        digest = _sample_static_digest()
+
+    images: list[GeneratedImage | None] = []
+    for idx in range(1, len(digest.stories) + 1):
+        img_path = target_dir / f"story_{idx}.jpg"
+        if not img_path.exists():
+            img_path = PREVIEW_DIR / f"story_{idx}.jpg"
+        if img_path.exists():
+            images.append(
+                GeneratedImage(
+                    cid=f"story_{idx}",
+                    filename=f"story_{idx}.jpg",
+                    mime_type="image/jpeg",
+                    data=img_path.read_bytes(),
+                    source_kind="static",
+                )
+            )
+        else:
+            images.append(None)
+    logger.info(f"Loaded static preview ({sum(1 for i in images if i)} local images, 0 API calls).")
+    return digest, images
 
 
 def _write_github_output(key: str, value: str) -> None:
@@ -82,7 +186,8 @@ def run_pipeline(args: argparse.Namespace) -> bool:
     service = None
     recipient = args.to or GMAIL_ADDRESS
 
-    if not args.dry_run:
+    is_preview = args.dry_run or args.static
+    if not is_preview:
         service = get_gmail_service(token_file=args.token_file or TOKEN_FILE)
         try:
             profile = service.users().getProfile(userId="me").execute()
@@ -105,24 +210,27 @@ def run_pipeline(args: argparse.Namespace) -> bool:
             _write_github_output("web_built", "false")
             return True
 
-    # Step 1: Fetch 3 tech stories (Doom + Normal)
-    digest = fetch_tech_news(now=now, topics=args.topics)
+    if args.static or (args.dry_run and args.use_cache):
+        digest, images = _load_static_preview(preview_subdir=args.image_provider)
+    else:
+        # Step 1: Fetch 3 tech stories (Doom + Normal)
+        digest = fetch_tech_news(now=now, topics=args.topics)
 
-    # Step 2: Retrieve article hero images (falling back to gemini_svg when missing)
-    images = generate_digest_images(
-        [story.image_prompt for story in digest.stories],
-        provider=args.image_provider,
-        article_urls=[story.source_url for story in digest.stories],
-        rss_image_urls=[story.article_image_url for story in digest.stories],
-    )
+        # Step 2: Retrieve article hero images (falling back to gemini_svg when missing)
+        images = generate_digest_images(
+            [story.image_prompt for story in digest.stories],
+            provider=args.image_provider,
+            article_urls=[story.source_url for story in digest.stories],
+            rss_image_urls=[story.article_image_url for story in digest.stories],
+        )
 
     # Step 3: Build Doom-only email HTML & interactive Normal/Doom web viewer HTML
-    email_web_link = "web/index.html?mode=normal" if args.dry_run else WEB_VIEW_URL
+    email_web_link = "web/index.html?mode=normal" if is_preview else WEB_VIEW_URL
     email_html = build_digest_html(
         digest=digest,
         images=images,
         date=now,
-        use_cid=not args.dry_run,
+        use_cid=not is_preview,
         image_provider=args.image_provider,
         web_view_url=email_web_link,
     )
@@ -138,10 +246,21 @@ def run_pipeline(args: argparse.Namespace) -> bool:
         logger.info(f"Published interactive web bundle to {web_index}")
         _write_github_output("web_built", "true")
 
-    # Step 4: Dry-run preview or send via Gmail
-    if args.dry_run:
-        preview_path, web_path = _save_dry_run_preview(
-            email_html, web_html, images, preview_subdir=args.image_provider
+    # Step 4: Static / Dry-run preview or send via Gmail
+    if is_preview:
+        playground_html = build_playground_html(
+            digest=digest,
+            images=images,
+            date=now,
+            image_provider=args.image_provider,
+        )
+        preview_path, web_path, playground_path = _save_dry_run_preview(
+            email_html,
+            web_html,
+            playground_html,
+            images,
+            digest,
+            preview_subdir=args.image_provider,
         )
         print("\n" + "=" * 60)
         print(f"  NEWSLETTERZ DRY RUN — {now.strftime('%A, %B %d, %Y')} ({TIMEZONE})")
@@ -155,13 +274,9 @@ def run_pipeline(args: argparse.Namespace) -> bool:
             print(f"     Source: {story.source_name} ({story.source_url})")
             print(f"     Image:  {img_status}\n")
 
-        print("-" * 60)
-        print(f"[WEB VIEW — NORMAL MODE DEFAULT]\n{digest.normal_greeting}\n")
-        for idx, story in enumerate(digest.stories, start=1):
-            print(f"  {idx}. [{story.category}] {story.normal_headline}")
-            print(f"     {story.normal_summary}\n")
-        print(f"Email preview saved to: {preview_path}")
-        print(f"Web preview saved to:   {web_path}")
+        print(f"Email preview saved to:    {preview_path}")
+        print(f"Web preview saved to:      {web_path}")
+        print(f"Color playground saved to: {playground_path}")
         print("=" * 60 + "\n")
         return True
 
@@ -181,15 +296,26 @@ def main() -> None:
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""\
 Examples:
-  python -m src.main --dry-run            # Save preview/digest.html + preview/web/index.html
-  python -m src.main --web-dir site       # Send Doom email and write GitHub Pages bundle to site/
-  python -m src.main --force              # Send even if today's digest was already sent
+  python -m src.main --static               # Instant offline theme render (0 API calls)
+  python -m src.main --dry-run              # Fetch stories + images and save previews
+  python -m src.main --web-dir site         # Send Doom email and write GitHub Pages bundle to site/
+  python -m src.main --force                # Send even if today's digest was already sent
         """,
+    )
+    parser.add_argument(
+        "--static",
+        action="store_true",
+        help="Render static local previews instantly with zero network/API calls",
     )
     parser.add_argument(
         "--dry-run",
         action="store_true",
-        help="Save local preview in preview/digest.html instead of sending an email",
+        help="Save local previews in preview/ instead of sending an email",
+    )
+    parser.add_argument(
+        "--use-cache",
+        action="store_true",
+        help="Alias for --static when combined with --dry-run",
     )
     parser.add_argument(
         "--force",
@@ -233,7 +359,7 @@ Examples:
     logger.info("  NewsLetterz — Daily AI Tech Digest")
     logger.info("=" * 50)
 
-    validate_config(require_gmail=not args.dry_run)
+    validate_config(require_gmail=not (args.dry_run or args.static))
 
     try:
         ok = run_pipeline(args)

@@ -58,6 +58,57 @@ WEB_VIEW_URL = os.getenv(
     "https://tejasmankeshwar.github.io/NewsLetterz/?mode=normal",
 ).strip()
 
+
+def normalize_hex_color(value: str, fallback: str) -> str:
+    """Normalize a 6-digit hex color with leading '#'."""
+    cleaned = (value or "").strip().lstrip("#")
+    if len(cleaned) == 6 and all(ch in "0123456789abcdefABCDEF" for ch in cleaned):
+        return f"#{cleaned.upper()}"
+    return fallback
+
+
+def _relative_luminance(hex_color: str) -> float:
+    """Compute perceptual sRGB brightness (0..255) for contrast selection."""
+    cleaned = hex_color.lstrip("#")
+    r, g, b = int(cleaned[0:2], 16), int(cleaned[2:4], 16), int(cleaned[4:6], 16)
+    return 0.299 * r + 0.587 * g + 0.114 * b
+
+
+def pick_contrast_text(bg_hex: str, option_a: str, option_b: str) -> str:
+    """Pick whichever of option_a / option_b contrasts strongest against bg_hex."""
+    bg_lum = _relative_luminance(bg_hex)
+    diff_a = abs(bg_lum - _relative_luminance(option_a))
+    diff_b = abs(bg_lum - _relative_luminance(option_b))
+    return option_a if diff_a >= diff_b else option_b
+
+
+def build_theme_colors(
+    primary: str,
+    secondary: str,
+    text: str,
+    tertiary: str,
+) -> dict[str, str]:
+    """Build normalized theme dictionary including contrast-safe button text."""
+    p = normalize_hex_color(primary, "#16587B")
+    s = normalize_hex_color(secondary, "#84B3CE")
+    t = normalize_hex_color(text, "#F5EEDD")
+    ter = normalize_hex_color(tertiary, "#84B3CE")
+    return {
+        "primary": p,
+        "secondary": s,
+        "text": t,
+        "tertiary": ter,
+        "button_text": pick_contrast_text(ter, t, p),
+    }
+
+
+THEME_COLORS = build_theme_colors(
+    primary=os.getenv("THEME_PRIMARY", "#16587B"),
+    secondary=os.getenv("THEME_SECONDARY", "#84B3CE"),
+    text=os.getenv("THEME_TEXT", "#F5EEDD"),
+    tertiary=os.getenv("THEME_TERTIARY", "#84B3CE"),
+)
+
 # ── Gmail API Scopes ───────────────────────────────────────────────────────
 SCOPES = [
     "https://www.googleapis.com/auth/gmail.readonly",

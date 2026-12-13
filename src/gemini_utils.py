@@ -64,8 +64,6 @@ def call_with_model_fallback(
             return retry_interaction(lambda m=model_name: call_for_model(m), f"{label} ({model_name})")
         except Exception as exc:
             last_exc = exc
-            if is_non_retryable_quota_error(exc):
-                raise
             if idx < len(unique_models) - 1:
                 logger.warning(
                     f"Model {model_name} unavailable ({exc}); falling back to {unique_models[idx + 1]}."

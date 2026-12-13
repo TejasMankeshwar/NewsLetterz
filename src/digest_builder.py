@@ -3,6 +3,7 @@ NewsLetterz Digest Builder
 Pairs curated tech stories with images and renders:
   - Doom-only HTML email (with external Normal Mode link)
   - Interactive GitHub Pages web viewer (Normal <-> Doom toggle)
+  - Live Color Playground HTML for instant hex code experimentation
 """
 
 from dataclasses import dataclass
@@ -16,8 +17,10 @@ from src.config import (
     GEMINI_TEXT_MODEL,
     IMAGE_PROVIDER,
     TEMPLATES_DIR,
+    THEME_COLORS,
     TIMEZONE,
     WEB_VIEW_URL,
+    build_theme_colors,
     logger,
 )
 from src.image_generator import GeneratedImage
@@ -93,6 +96,7 @@ def _render_template(
     use_cid: bool,
     image_provider: str | None,
     web_view_url: str | None = None,
+    colors: dict[str, str] | None = None,
 ) -> str:
     if date is None:
         date = datetime.now(ZoneInfo(TIMEZONE))
@@ -104,6 +108,15 @@ def _render_template(
     )
     template = env.get_template(template_name)
 
+    resolved_colors = THEME_COLORS
+    if colors is not None:
+        resolved_colors = build_theme_colors(
+            primary=colors.get("primary", THEME_COLORS["primary"]),
+            secondary=colors.get("secondary", THEME_COLORS["secondary"]),
+            text=colors.get("text", THEME_COLORS["text"]),
+            tertiary=colors.get("tertiary", THEME_COLORS["tertiary"]),
+        )
+
     return template.render(
         date=date.strftime("%A, %B %d, %Y"),
         date_short=date.strftime("%B %d"),
@@ -114,6 +127,7 @@ def _render_template(
         image_model_label=_humanize_image_provider(image_provider or IMAGE_PROVIDER),
         timezone_name=TIMEZONE,
         web_view_url=WEB_VIEW_URL if web_view_url is None else web_view_url,
+        colors=resolved_colors,
     )
 
 
@@ -124,6 +138,7 @@ def build_digest_html(
     use_cid: bool = True,
     image_provider: str | None = None,
     web_view_url: str | None = None,
+    colors: dict[str, str] | None = None,
 ) -> str:
     """Render the God Emperor Doom-only HTML email with a Normal Mode web link."""
     html = _render_template(
@@ -134,6 +149,7 @@ def build_digest_html(
         use_cid=use_cid,
         image_provider=image_provider,
         web_view_url=web_view_url,
+        colors=colors,
     )
     logger.info(
         f"Email HTML rendered (Doom-only, {len(digest.stories)} stories, "
@@ -147,6 +163,7 @@ def build_web_html(
     images: list[GeneratedImage | None],
     date: datetime | None = None,
     image_provider: str | None = None,
+    colors: dict[str, str] | None = None,
 ) -> str:
     """Render the interactive GitHub Pages HTML page with Normal <-> Doom mode toggle."""
     html = _render_template(
@@ -156,6 +173,28 @@ def build_web_html(
         date=date,
         use_cid=False,
         image_provider=image_provider,
+        colors=colors,
     )
     logger.info("Interactive web viewer HTML rendered.")
+    return html
+
+
+def build_playground_html(
+    digest: TechDigest,
+    images: list[GeneratedImage | None],
+    date: datetime | None = None,
+    image_provider: str | None = None,
+    colors: dict[str, str] | None = None,
+) -> str:
+    """Render a standalone browser color-playground preview for instant hex tweaking."""
+    html = _render_template(
+        template_name="color_playground.html",
+        digest=digest,
+        images=images,
+        date=date,
+        use_cid=False,
+        image_provider=image_provider,
+        colors=colors,
+    )
+    logger.info("Interactive color playground HTML rendered.")
     return html

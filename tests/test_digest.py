@@ -9,7 +9,9 @@ from zoneinfo import ZoneInfo
 
 from PIL import Image
 
-from src.digest_builder import build_digest_html, build_web_html
+from src.config import build_theme_colors, normalize_hex_color
+from src.digest_builder import build_digest_html, build_playground_html, build_web_html
+from src.gemini_utils import call_with_model_fallback
 from src.gmail_sender import build_mime_message, was_digest_sent_today
 from src.image_generator import (
     EMAIL_IMAGE_WIDTH,
@@ -331,10 +333,13 @@ def test_build_digest_html_doom_only_with_web_link():
     assert 'src="cid:story_3"' in cid_html
     assert 'href="https://tejasmankeshwar.github.io/NewsLetterz/?mode=normal"' in cid_html
     assert "Normal Mode ↗" in cid_html
-    assert "God Emperor Doom Edition" in cid_html
+    assert "#16587B" in cid_html
+    assert "#84B3CE" in cid_html
+    assert "#F5EEDD" in cid_html
+    assert "linear-gradient" not in cid_html
     assert digest.stories[0].doom_headline in cid_html
-    assert "Plain English Edition" not in cid_html
     assert digest.stories[0].normal_headline not in cid_html
+    assert "Dispatches from the Citadel" not in cid_html
 
     preview_html = build_digest_html(
         digest,
@@ -362,6 +367,10 @@ def test_build_web_html_interactive_toggle():
     web_html = build_web_html(digest, images, date=dt, image_provider="article_image")
     assert 'src="story_1.jpg"' in web_html
     assert 'src="story_3.jpg"' in web_html
+    assert "#16587B" in web_html
+    assert "#84B3CE" in web_html
+    assert "#F5EEDD" in web_html
+    assert "linear-gradient" not in web_html
     assert digest.stories[0].normal_headline in web_html
     assert digest.stories[0].doom_headline in web_html
     assert 'id="btn-normal"' in web_html
@@ -386,6 +395,56 @@ def test_build_mime_message_attaches_inline_cid_images():
     assert parts[0].get_content_type() == "text/html"
     assert parts[1]["Content-ID"] == "<story_1>"
     assert parts[2]["Content-ID"] == "<story_3>"
+
+
+def test_call_with_model_fallback_switches_on_daily_quota_429():
+    calls = []
+
+    def _fake_call(model_name: str):
+        calls.append(model_name)
+        if model_name == "gemini-4-hydrogen":
+            raise RuntimeError(
+                "Rate limit exceeded for model gemini-4-hydrogen (limit: 20 requests per day on Free Tier). "
+                "Please upgrade your tier at https://ai.dev/rate-limit."
+            )
+        return "ok"
+
+    result = call_with_model_fallback(
+        ["gemini-4-hydrogen", "gemini-3.5-flash-lite"],
+        _fake_call,
+        label="Test fallback",
+    )
+    assert result == "ok"
+    assert calls == ["gemini-4-hydrogen", "gemini-3.5-flash-lite"]
+
+
+def test_normalize_hex_color_and_custom_theme():
+    assert normalize_hex_color("326789", "#000000") == "#326789"
+    assert normalize_hex_color(" #e65c4f ", "#000000") == "#E65C4F"
+    assert normalize_hex_color("bad", "#326789") == "#326789"
+
+    light_btn_theme = build_theme_colors("#16587B", "#84B3CE", "#F5EEDD", "#84B3CE")
+    assert light_btn_theme["button_text"] == "#16587B"
+    dark_btn_theme = build_theme_colors("#16587B", "#84B3CE", "#F5EEDD", "#16587B")
+    assert dark_btn_theme["button_text"] == "#F5EEDD"
+
+    digest = _sample_digest()
+    custom = {
+        "primary": "#112233",
+        "secondary": "#445566",
+        "text": "#EEEEEE",
+        "tertiary": "#FF6600",
+    }
+    html = build_digest_html(digest, [None, None, None], colors=custom)
+    assert "#112233" in html
+    assert "#445566" in html
+    assert "#EEEEEE" in html
+    assert "#FF6600" in html
+
+    pg_html = build_playground_html(digest, [None, None, None], colors=custom)
+    assert 'id="hex-primary"' in pg_html
+    assert "#112233" in pg_html
+    assert "Copy .env Colors" in pg_html
 
 
 def test_was_digest_sent_today():
